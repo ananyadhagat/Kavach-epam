@@ -16,7 +16,6 @@ The worker list now comes from GeoSatya's database (worker profiles and
 the locations workers actually shared), not from the branch's in-memory demo
 list in `app/data.py`.
 """
-
 from datetime import datetime, timezone
 from math import asin, cos, radians, sin, sqrt
 
