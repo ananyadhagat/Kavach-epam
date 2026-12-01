@@ -1,3 +1,4 @@
+
 """Database tables. Each location source is its own location_evidence row;
 nothing collapses them into one "verified location"."""
 
@@ -35,17 +36,20 @@ class UserRow(Base):
     display_name: Mapped[str] = mapped_column(String(120))
     role: Mapped[str] = mapped_column(String(20))
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True)
+
     # KAVACH tenancy (all nullable: an existing GeoSatya user has none of these
     # and keeps behaving exactly as before, in the open civic workspace).
     # workspace_id: the organization or event this user works in (an event
     # organizer's is the event they currently have open).
     workspace_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
     # ORG_ADMIN | EVENT_ORGANIZER | PLATFORM_ADMIN. Such users act with the
     # SUPERVISOR role inside their own workspace only.
     platform_role: Mapped[str | None] = mapped_column(String(20), nullable=True)
     department_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     is_active: Mapped[bool | None] = mapped_column(Boolean, nullable=True)  # None = active
     phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
     # Sign-in (all nullable, so existing users and databases keep working).
     # login_id: lower-case email or phone number, unique (index made in init_schema).
     login_id: Mapped[str | None] = mapped_column(String(160), nullable=True)
@@ -79,16 +83,19 @@ class IncidentRow(Base):
     reporter_id: Mapped[str] = mapped_column(String(64), ForeignKey("users.user_id"))
     latitude: Mapped[float] = mapped_column(Float)
     longitude: Mapped[float] = mapped_column(Float)
+
     # DEVICE_GEOLOCATION (primary) or USER_SELECTED_PIN (labelled fallback).
     location_source: Mapped[str] = mapped_column(String(30))
     location_accuracy_m: Mapped[float | None] = mapped_column(Float, nullable=True)
     location_observed_at: Mapped[datetime | None] = mapped_column(Timestamp, nullable=True)
+
     # LIVE | SIMULATED | USER_PIN
     location_mode: Mapped[str] = mapped_column(String(12))
     location_flags: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(Timestamp)  # server receipt
     updated_at: Mapped[datetime] = mapped_column(Timestamp)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+
     # KAVACH: which workspace owns the incident (None = open civic reporting),
     # how it arrived, and the suggested public authority. The suggestion is
     # advisory; nothing is sent to an external authority.
@@ -117,6 +124,7 @@ class TaskRow(Base):
     worker_id: Mapped[str] = mapped_column(String(64), ForeignKey("users.user_id"))
     target_latitude: Mapped[float] = mapped_column(Float)
     target_longitude: Mapped[float] = mapped_column(Float)
+
     # ORIGINAL (the citizen's location) or ADMIN_CORRECTION (audited).
     target_source: Mapped[str] = mapped_column(String(20), default="ORIGINAL")
     status: Mapped[str] = mapped_column(String(30))
@@ -143,8 +151,10 @@ class MediaRow(Base):
     width: Mapped[int] = mapped_column(Integer)
     height: Mapped[int] = mapped_column(Integer)
     sha256: Mapped[str] = mapped_column(String(64))
+
     # CAMERA_LIVE (in-app camera) | CAMERA_INPUT (phone camera app) | GALLERY (existing file).
     capture_source: Mapped[str] = mapped_column(String(14))
+
     # Four different times, never conflated:
     captured_at: Mapped[datetime | None] = mapped_column(Timestamp, nullable=True)   # image capture, device clock (in-app camera only)
     exif_datetime_original: Mapped[str | None] = mapped_column(String(32), nullable=True)  # claimed by the file; no timezone
@@ -262,8 +272,14 @@ class WorkerProfileRow(Base):
     equipment: Mapped[list] = mapped_column(JSON, default=list)
     available: Mapped[bool] = mapped_column(Boolean, default=True)
     max_active_tasks: Mapped[int] = mapped_column(Integer, default=3)
+
     last_latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     last_longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    # H3 resolution 9 cell for the worker's latest stored coordinates.
+    # Nullable so existing worker records remain compatible.
+    last_h3_cell: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
     last_accuracy_m: Mapped[float | None] = mapped_column(Float, nullable=True)
     last_observed_at: Mapped[datetime | None] = mapped_column(Timestamp, nullable=True)
     last_received_at: Mapped[datetime | None] = mapped_column(Timestamp, nullable=True)
@@ -273,6 +289,7 @@ class WorkerProfileRow(Base):
     __table_args__ = (
         CheckConstraint(LAT.format(c="last_latitude"), name="ck_worker_lat"),
         CheckConstraint(LON.format(c="last_longitude"), name="ck_worker_lon"),
+        Index("ix_worker_profiles_h3_cell", "last_h3_cell"),
     )
 
 
@@ -369,6 +386,7 @@ class RequestKeyRow(Base):
     user_id: Mapped[str] = mapped_column(String(64))
     incident_id: Mapped[str] = mapped_column(String(32), ForeignKey("incidents.incident_id"))
     created_at: Mapped[datetime] = mapped_column(Timestamp)
+
     # What the key protected: None/"report" (an incident), "completion" or "progress" (offline replays from the worker app).
     kind: Mapped[str | None] = mapped_column(String(20), nullable=True)
     ref_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
@@ -383,6 +401,7 @@ class AuditRow(Base):
     action: Mapped[str] = mapped_column(String(60))
     incident_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     event_time: Mapped[datetime] = mapped_column(Timestamp)
+
     # Safe details only: statuses, codes, distances, reasons. Never raw EXIF.
     details: Mapped[dict] = mapped_column(JSON, default=dict)
 
