@@ -321,7 +321,7 @@ Built with **Team Codyssey**: *"AI-Driven Intelligence for Smarter Incident Reso
 | **Shubhrit Tiwari** | Verification agent |
 | **Ananya Dhagat** | Dispatch work · repository owner |
 | **Shweta Mishra** | Field Worker agent |
-| **Kavyansh Gupta** | Repository setup and documentation |
+| **Kavyansh Gupta** | Implemented Offline Worker Side Services and Repository Setup/Documentation |
 | **Om Gupta** | Team member |
 
 Each agent's original author and source branch are recorded in its `services/agents/<agent>/ORIGIN.md`.
